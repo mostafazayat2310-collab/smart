@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استوديو المونتاج الاحترافي - تصدير فيديو حقيقي</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: #111827;
+      --bg-input: #060911;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      direction: rtl;
+      text-align: right;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: var(--accent);
+      display: block;
+    }
+
+    .export-top-btn {
+      background: linear-gradient(135deg, var(--accent), #059669);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .export-top-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .app-container {
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 80px;
+    }
+
+    .stage-card {
+      background: #03050a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 400px;
+      background: #050811;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas#renderCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .live-badges {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-muted);
+    }
+
+    .badge.on-green {
+      color: #34d399;
+      border-color: #10b981;
+      background: rgba(6, 78, 59, 0.85);
+    }
+
+    .badge.on-purple {
+      color: #c4b5fd;
+      border-color: #8b5cf6;
+      background: rgba(76, 29, 149, 0.85);
+    }
+
+    .recording-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .transport-bar {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+
+    .file-btn {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .ctrl-group-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .timeline-bar {
+      padding: 6px 12px 10px;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .timeline-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .pill-on {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid #10b981;
+    }
+
+    .pill-off {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.25s;
+      border-radius: 24px;
+    }
+
+    .slider-round:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-round {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider-round:before {
+      transform: translateX(22px);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .preset-btn.selected {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--primary);
+      color: #a5b4fc;
+    }
+
+    .disabled-block {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .action-btn.green {
+      background: linear-gradient(135deg, var(--accent), #059669);
+    }
+
+    .action-btn.dark {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    .meter-bar {
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      transition: width 0.08s linear;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      text-align: center;
+      max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎬</div>
+      <div>
+        <h1>استوديو المونتاج الذكي</h1>
+        <span>معالجة وتصدير فيديو مدمج بالصوت والمؤثرات</span>
+      </div>
+    </div>
+    <button class="export-top-btn" id="renderExportBtn" onclick="startRealVideoRender()">
+      💾 تصدير الفيديو النهائي
+    </button>
+  </header>
+
+  <main class="app-container">
+
+    <section class="stage-card">
+      <div class="canvas-wrapper">
+        <canvas id="renderCanvas" width="720" height="1280"></canvas>
+
+        <div class="recording-banner" id="recBanner">
+          <span>🔴 جاري تصدير الفيديو بالصوت والمؤثرات...</span>
+        </div>
+
+        <div class="live-badges">
+          <div class="badge" id="badgeReverb">الريفيرب: مفصول (OFF)</div>
+          <div class="badge" id="badgeDenoise">عزل الضوضاء: مفصول (OFF)</div>
+          <div class="badge" id="badgeOverlay" style="display:none;">صورة الشرح: مفعلة</div>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <span id="timeCurrent">00:00</span>
+        <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" oninput="seekVideo(this.value)" />
+        <span id="timeTotal">00:00</span>
+      </div>
+
+      <div class="transport-bar">
+        <label class="file-btn" for="videoFileInput">
+          <span>📁 اختيار فيديو</span>
+        </label>
+        <input type="file" id="videoFileInput" accept="video/*" />
+
+        <div class="ctrl-group-row">
+          <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlayPause()">▶ تشغيل</button>
+          <button class="ctrl-btn" onclick="triggerTransitionEffect()">⚡ انتقال + صوت</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab('panel-audio', this)">
+        <span>🎙️</span>
+        <span>الصوت</span>
+      </button>
+      <button class="tab-btn" onclick="openTab('panel-overlay', this)">
+        <span>🖼️</span>
+        <span>صورة شرح</span>
+      </button>
+      <button class="tab-btn" onclick="openTab('panel-caption', this)">
+        <span>💬</span>
+        <span>الكابشن</span>
+      </button>
+      <button class="tab-btn" onclick="openTab('panel-trans', this)">
+        <span>✨</span>
+        <span>الانتقالات</span>
+      </button>
+      <button class="tab-btn" onclick="openTab('panel-hooks', this)">
+        <span>🪝</span>
+        <span>الهوكات</span>
+      </button>
+    </nav>
+
+    <section class="panel active" id="panel-audio">
+      <div class="panel-header">
+        <span class="panel-title">🕌 مؤثر الريفيرب (صدى المنشدين)</span>
+        <div class="switch-wrap">
+          <span class="state-pill pill-off" id="reverbPill">OFF</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="reverbSwitch" onchange="onReverbToggle()" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="reverbBox" class="disabled-block" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="preset-grid">
+          <button class="preset-btn selected" onclick="setReverbPreset('islam_sobhi', this)">🕌 صدى إسلام صبحي (عميق)</button>
+          <button class="preset-btn" onclick="setReverbPreset('haram_hall', this)">🕋 قاعة الحرم الواسعة</button>
+          <button class="preset-btn" onclick="setReverbPreset('studio_warm', this)">🎧 استوديو إنشاد دافئ</button>
+          <button class="preset-btn" onclick="setReverbPreset('light_room', this)">🎙️ صدى خفيف متوازن</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>قوة الصدى والامتزاج</span>
+            <span id="reverbMixText">60%</span>
+          </div>
+          <input type="range" id="reverbMixSlider" min="5" max="100" value="60" oninput="applyAudioParams()" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>طول ذيل الصدى (ثانية)</span>
+            <span id="reverbDecayText">4.2 ثانية</span>
+          </div>
+          <input type="range" id="reverbDecaySlider" min="1.0" max="6.5" step="0.2" value="4.2" oninput="buildImpulseResponse()" />
+        </div>
+      </div>
+
+      <hr style="border-color: var(--border);" />
+
+      <div class="panel-header">
+        <span class="panel-title">🔇 عزل الضوضاء الذكي (ON / OFF)</span>
+        <div class="switch-wrap">
+          <span class="state-pill pill-off" id="denoisePill">OFF</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="denoiseSwitch" onchange="onDenoiseToggle()" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="denoiseBox" class="disabled-block" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="control-group">
+          <label class="control-label">نوع الضوضاء المحيطة</label>
+          <select id="denoiseMode" onchange="applyAudioParams()">
+            <option value="street">🚗 ضوضاء الشارع والسيارات والهواء</option>
+            <option value="home">🏠 ضوضاء المنزل (مروحة / تكييف / صدى)</option>
+            <option value="vocal_only">🗣️ عزل أي صوت غير بشري وتنقية الترددات</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>قوة العزل والفلترة</span>
+            <span id="denoiseLevelText">80%</span>
+          </div>
+          <input type="range" id="denoiseLevelSlider" min="10" max="100" value="80" oninput="applyAudioParams()" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>مؤشر إشارة الصوت المعالج</span>
+          <span id="audioStatusHint">جاهز</span>
+        </div>
+        <div class="meter-bar">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-overlay">
+      <div class="panel-header">
+        <span class="panel-title">🖼️ إضافة صورة شرح على الفيديو</span>
+        <div class="switch-wrap">
+          <span class="state-pill pill-off" id="overlayPill">OFF</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="overlaySwitch" onchange="onOverlayToggle()" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <label class="action-btn green" for="overlayFileInput">
+        📤 اختيار صورة الشرح من الهاتف
+      </label>
+      <input type="file" id="overlayFileInput" accept="image/*" />
+
+      <div class="control-group">
+        <label class="control-label">مكان ظهور الصورة داخل الفيديو</label>
+        <div class="preset-grid">
+          <button class="preset-btn selected" onclick="setOverlayLayout('top', this)">⬆️ أعلى الفيديو (شرح)</button>
+          <button class="preset-btn" onclick="setOverlayLayout('pip', this)">📐 زاوية مصغرة (PiP)</button>
+          <button class="preset-btn" onclick="setOverlayLayout('full', this)">🖥️ ملء الشاشة</button>
+          <button class="preset-btn" onclick="disableOverlay()">❌ إخفاء الصورة</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="control-group">
+          <label class="control-label">بداية الظهور (ثانية)</label>
+          <input type="number" id="overlayStartInput" value="1" min="0" step="0.5" />
+        </div>
+        <div class="control-group">
+          <label class="control-label">نهاية الظهور (ثانية)</label>
+          <input type="number" id="overlayEndInput" value="10" min="0" step="0.5" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-caption">
+      <div class="panel-header">
+        <span class="panel-title">💬 استخراج وضبط الكابشن حسب النطق</span>
+        <div class="switch-wrap">
+          <span class="state-pill pill-on" id="captionPill">ON</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="captionSwitch" checked onchange="onCaptionToggle()" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <button class="action-btn" onclick="startSpeechToText()">
+        🎤 استخراج الكابشن تلقائياً أثناء تشغيل الفيديو
+      </button>
+
+      <div class="control-group">
+        <label class="control-label">الجمل المتزامنة (كل سطر يظهر في توقيته)</label>
+        <textarea id="captionTextarea" rows="4" oninput="parseCaptions()">السلام عليكم ورحمة الله وبركاته
+أهلاً بكم في فيديو جديد ومميز
+اليوم سنشاهد نتيجة المونتاج الاحترافي</textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="action-btn dark" onclick="parseCaptions()">🔄 تحديث التزامن</button>
+        <button class="action-btn dark" onclick="exportSrtFile()">📥 حفظ ملف SRT</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-trans">
+      <div class="panel-header">
+        <span class="panel-title">✨ الانتقالات والمؤثرات الصوتية</span>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">نوع الانتقال البصري</label>
+        <select id="transStyleSelect">
+          <option value="zoom">🔍 زووم سينمائي خاطف (Zoom Punch)</option>
+          <option value="flash">⚡ فلاش أبيض ساطع (White Flash)</option>
+          <option value="shake">📳 اهتزاز الكاميرا (Camera Shake)</option>
+          <option value="fade">🌫️ تلاشي ناعم (Smooth Fade)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">المؤثر الصوتي المرافق (SFX)</label>
+        <select id="transSfxSelect">
+          <option value="whoosh">💨 ووش سينمائي عميق (Deep Whoosh)</option>
+          <option value="pop">🫧 فرقعة عصرية (Modern Pop)</option>
+          <option value="bass">🔊 ضربة بيز قوية (Bass Impact)</option>
+          <option value="chime">🔔 رنين تشويقي (Chime Riser)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>مستوى صوت المؤثر</span>
+          <span id="sfxVolLabel">85%</span>
+        </div>
+        <input type="range" id="sfxVolSlider" min="10" max="100" value="85" oninput="document.getElementById('sfxVolLabel').innerText = this.value + '%'" />
+      </div>
+
+      <button class="action-btn green" onclick="triggerTransitionEffect()">
+        ▶️ تطبيق ومعاينة الانتقال + الصوت الآن
+      </button>
+    </section>
+
+    <section class="panel" id="panel-hooks">
+      <div class="panel-header">
+        <span class="panel-title">🪝 هوكات البداية الجذابة (5 قوالب)</span>
+        <div class="switch-wrap">
+          <span class="state-pill pill-off" id="hookPill">OFF</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="hookSwitch" onchange="onHookToggle()" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="preset-grid">
+        <button class="preset-btn selected" onclick="selectHookPreset(1, '🚨 توقف! هذا السر سيغير طريقتك للأبد', this)">1. تحذير عاجل (أحمر)</button>
+        <button class="preset-btn" onclick="selectHookPreset(2, '💡 3 أخطاء يقع فيها الجميع بدون انتباه!', this)">2. فضول وأرقام (ذهبي)</button>
+        <button class="preset-btn" onclick="selectHookPreset(3, '🎯 الخلاصة الكاملة في أقل من دقيقة', this)">3. احترافي تقني (أزرق)</button>
+        <button class="preset-btn" onclick="selectHookPreset(4, '✅ الطريقة الصحيحة والمضمونة 100%', this)">4. حل مضمون (أخضر)</button>
+        <button class="preset-btn" onclick="selectHookPreset(5, '🎙️ اسمع الفرق بنفسك قبل وبعد التعديل!', this)" style="grid-column: span 2;">5. مقارنة صوتية ومونتاج (بنفسجي)</button>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">تعديل نص الهوك يدوياً</label>
+        <input type="text" id="hookTextInput" value="🚨 توقف! هذا السر سيغير طريقتك للأبد" />
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toastMessage"></div>
+
+  <script>
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d');
+    const hiddenVideo = document.createElement('video');
+    hiddenVideo.playsInline = true;
+    hiddenVideo.crossOrigin = 'anonymous';
+
+    let audioCtx = null;
+    let mediaSource = null;
+    let highpassFilter = null;
+    let lowpassFilter = null;
+    let compressor = null;
+    let dryGain = null;
+    let wetGain = null;
+    let convolver = null;
+    let masterGain = null;
+    let analyser = null;
+    let mediaStreamDest = null;
+
+    let reverbEnabled = false;
+    let denoiseEnabled = false;
+    let currentReverbType = 'islam_sobhi';
+
+    let overlayEnabled = false;
+    let overlayLayout = 'top';
+    let overlayImgObj = null;
+
+    let captionEnabled = true;
+    let captionList = [];
+
+    let hookEnabled = false;
+    let hookStyleId = 1;
+
+    let activeTransition = {
+      type: 'none',
+      startTime: 0,
+      duration: 0.45
+    };
+
+    let isExporting = false;
+
+    function notify(msg) {
+      const el = document.getElementById('toastMessage');
+      el.innerText = msg;
+      el.style.display = 'block';
+      clearTimeout(window._ntTimer);
+      window._ntTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function ensureAudioEngine() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      mediaSource = audioCtx.createMediaElementSource(hiddenVideo);
+
+      highpassFilter = audioCtx.createBiquadFilter();
+      highpassFilter.type = 'highpass';
+      highpassFilter.frequency.value = 20;
+
+      lowpassFilter = audioCtx.createBiquadFilter();
+      lowpassFilter.type = 'lowpass';
+      lowpassFilter.frequency.value = 20000;
+
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.knee.value = 25;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.005;
+      compressor.release.value = 0.2;
+
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      convolver = audioCtx.createConvolver();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 1.0;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      mediaStreamDest = audioCtx.createMediaStreamDestination();
+
+      mediaSource.connect(highpassFilter);
+      highpassFilter.connect(lowpassFilter);
+      lowpassFilter.connect(compressor);
+
+      compressor.connect(dryGain);
+      dryGain.connect(masterGain);
+
+      compressor.connect(convolver);
+      convolver.connect(wetGain);
+      wetGain.connect(masterGain);
+
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      masterGain.connect(mediaStreamDest);
+
+      buildImpulseResponse();
+      applyAudioParams();
+      runAudioMeter();
+    }
+
+    function buildImpulseResponse() {
+      if (!audioCtx || !convolver) return;
+      const decay = parseFloat(document.getElementById('reverbDecaySlider').value);
+      document.getElementById('reverbDecayText').innerText = decay.toFixed(1) + ' ثانية';
+
+      const sampleRate = audioCtx.sampleRate;
+      const length = Math.floor(sampleRate * decay);
+      const impulse = audioCtx.createBuffer(2, length, sampleRate);
+
+      for (let channel = 0; channel < 2; channel++) {
+        const channelData = impulse.getChannelData(channel);
+        for (let i = 0; i < length; i++) {
+          const progress = i / length;
+          const env = Math.pow(1 - progress, 2.2) * (1 - Math.exp(-i / (sampleRate * 0.028)));
+          channelData[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+      convolver.buffer = impulse;
+    }
+
+    function onReverbToggle() {
+      ensureAudioEngine();
+      reverbEnabled = document.getElementById('reverbSwitch').checked;
+      const pill = document.getElementById('reverbPill');
+      const box = document.getElementById('reverbBox');
+      const badge = document.getElementById('badgeReverb');
+
+      if (reverbEnabled) {
+        pill.innerText = 'ON';
+        pill.className = 'state-pill pill-on';
+        box.classList.remove('disabled-block');
+        badge.innerText = 'الريفيرب: مفعل (ON)';
+        badge.classList.add('on-purple');
+        notify('تم تفعيل ريفيرب المنشدين');
+      } else {
+        pill.innerText = 'OFF';
+        pill.className = 'state-pill pill-off';
+        box.classList.add('disabled-block');
+        badge.innerText = 'الريفيرب: مفصول (OFF)';
+        badge.classList.remove('on-purple');
+        notify('تم فصل الريفيرب - الصوت طبيعي');
+      }
+      applyAudioParams();
+    }
+
+    function setReverbPreset(type, btn) {
+      currentReverbType = type;
+      document.querySelectorAll('#reverbBox .preset-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      const mix = document.getElementById('reverbMixSlider');
+      const decay = document.getElementById('reverbDecaySlider');
+
+      if (type === 'islam_sobhi') {
+        mix.value = 65;
+        decay.value = 4.6;
+      } else if (type === 'haram_hall') {
+        mix.value = 78;
+        decay.value = 5.8;
+      } else if (type === 'studio_warm') {
+        mix.value = 38;
+        decay.value = 2.4;
+      } else {
+        mix.value = 22;
+        decay.value = 1.4;
+      }
+      buildImpulseResponse();
+      applyAudioParams();
+    }
+
+    function onDenoiseToggle() {
+      ensureAudioEngine();
+      denoiseEnabled = document.getElementById('denoiseSwitch').checked;
+      const pill = document.getElementById('denoisePill');
+      const box = document.getElementById('denoiseBox');
+      const badge = document.getElementById('badgeDenoise');
+
+      if (denoiseEnabled) {
+        pill.innerText = 'ON';
+        pill.className = 'state-pill pill-on';
+        box.classList.remove('disabled-block');
+        badge.innerText = 'عزل الضوضاء: مفعل (ON)';
+        badge.classList.add('on-green');
+        notify('تم تشغيل عزل الضوضاء');
+      } else {
+        pill.innerText = 'OFF';
+        pill.className = 'state-pill pill-off';
+        box.classList.add('disabled-block');
+        badge.innerText = 'عزل الضوضاء: مفصول (OFF)';
+        badge.classList.remove('on-green');
+        notify('تم إيقاف عزل الضوضاء');
+      }
+      applyAudioParams();
+    }
+
+    function applyAudioParams() {
+      const mixVal = parseInt(document.getElementById('reverbMixSlider').value, 10);
+      document.getElementById('reverbMixText').innerText = mixVal + '%';
+
+      const denoiseVal = parseInt(document.getElementById('denoiseLevelSlider').value, 10);
+      document.getElementById('denoiseLevelText').innerText = denoiseVal + '%';
+
+      if (!audioCtx) return;
+
+      if (reverbEnabled) {
+        const wet = (mixVal / 100) * 0.92;
+        wetGain.gain.setTargetAtTime(wet, audioCtx.currentTime, 0.04);
+        dryGain.gain.setTargetAtTime(1 - (wet * 0.3), audioCtx.currentTime, 0.04);
+      } else {
+        wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+        dryGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.04);
+      }
+
+      if (denoiseEnabled) {
+        const mode = document.getElementById('denoiseMode').value;
+        const strength = denoiseVal / 100;
+        if (mode === 'street') {
+          highpassFilter.frequency.setTargetAtTime(150 + strength * 120, audioCtx.currentTime, 0.04);
+          lowpassFilter.frequency.setTargetAtTime(7200 - strength * 2200, audioCtx.currentTime, 0.04);
+        } else if (mode === 'home') {
+          highpassFilter.frequency.setTargetAtTime(110 + strength * 90, audioCtx.currentTime, 0.04);
+          lowpassFilter.frequency.setTargetAtTime(8800 - strength * 2000, audioCtx.currentTime, 0.04);
+        } else {
+          highpassFilter.frequency.setTargetAtTime(230, audioCtx.currentTime, 0.04);
+          lowpassFilter.frequency.setTargetAtTime(4100, audioCtx.currentTime, 0.04);
+        }
+        compressor.threshold.setTargetAtTime(-32, audioCtx.currentTime, 0.04);
+        compressor.ratio.setTargetAtTime(8, audioCtx.currentTime, 0.04);
+      } else {
+        highpassFilter.frequency.setTargetAtTime(20, audioCtx.currentTime, 0.04);
+        lowpassFilter.frequency.setTargetAtTime(20000, audioCtx.currentTime, 0.04);
+        compressor.threshold.setTargetAtTime(-14, audioCtx.currentTime, 0.04);
+        compressor.ratio.setTargetAtTime(1.5, audioCtx.currentTime, 0.04);
+      }
+    }
+
+    function runAudioMeter() {
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      function loop() {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        document.getElementById('meterFill').style.width = Math.min(100, Math.round((avg / 128) * 100)) + '%';
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    document.getElementById('videoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      hiddenVideo.src = url;
+      hiddenVideo.load();
+      hiddenVideo.onloadedmetadata = () => {
+        document.getElementById('seekSlider').max = hiddenVideo.duration || 100;
+        document.getElementById('timeTotal').innerText = formatTime(hiddenVideo.duration);
+        parseCaptions();
+        notify('تم تحميل الفيديو بنجاح - اضغط تشغيل للمعاينة');
+      };
+    });
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function togglePlayPause() {
+      if (!hiddenVideo.src) {
+        notify('اختر فيديو من هاتفك أولاً');
+        return;
+      }
+      ensureAudioEngine();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (hiddenVideo.paused) {
+        hiddenVideo.play();
+        document.getElementById('playPauseBtn').innerText = '⏸ إيقاف';
+      } else {
+        hiddenVideo.pause();
+        document.getElementById('playPauseBtn').innerText = '▶ تشغيل';
+      }
+    }
+
+    function seekVideo(val) {
+      if (!hiddenVideo.src) return;
+      hiddenVideo.currentTime = parseFloat(val);
+    }
+
+    hiddenVideo.addEventListener('timeupdate', () => {
+      document.getElementById('seekSlider').value = hiddenVideo.currentTime;
+      document.getElementById('timeCurrent').innerText = formatTime(hiddenVideo.currentTime);
+    });
+
+    hiddenVideo.addEventListener('ended', () => {
+      document.getElementById('playPauseBtn').innerText = '▶ تشغيل';
+    });
+
+    document.getElementById('overlayFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          overlayImgObj = img;
+          document.getElementById('overlaySwitch').checked = true;
+          onOverlayToggle();
+          notify('تمت إضافة صورة الشرح على الفيديو');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function onOverlayToggle() {
+      overlayEnabled = document.getElementById('overlaySwitch').checked;
+      const pill = document.getElementById('overlayPill');
+      const badge = document.getElementById('badgeOverlay');
+      if (overlayEnabled && overlayImgObj) {
+        pill.innerText = 'ON';
+        pill.className = 'state-pill pill-on';
+        badge.style.display = 'block';
+      } else {
+        pill.innerText = 'OFF';
+        pill.className = 'state-pill pill-off';
+        badge.style.display = 'none';
+      }
+    }
+
+    function setOverlayLayout(layout, btn) {
+      overlayLayout = layout;
+      document.querySelectorAll('#panel-overlay .preset-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (overlayImgObj) {
+        document.getElementById('overlaySwitch').checked = true;
+        onOverlayToggle();
+      }
+    }
+
+    function disableOverlay() {
+      document.getElementById('overlaySwitch').checked = false;
+      onOverlayToggle();
+    }
+
+    function onCaptionToggle() {
+      captionEnabled = document.getElementById('captionSwitch').checked;
+      const pill = document.getElementById('captionPill');
+      pill.innerText = captionEnabled ? 'ON' : 'OFF';
+      pill.className = captionEnabled ? 'state-pill pill-on' : 'state-pill pill-off';
+    }
+
+    function parseCaptions() {
+      const raw = document.getElementById('captionTextarea').value.trim();
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const totalDur = (hiddenVideo.duration && !isNaN(hiddenVideo.duration)) ? hiddenVideo.duration : (lines.length * 3);
+      const step = totalDur / Math.max(1, lines.length);
+
+      captionList = lines.map((text, idx) => ({
+        start: idx * step,
+        end: (idx + 1) * step,
+        text
+      }));
+    }
+
+    function startSpeechToText() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        notify('ميزة التعرف الصوتي تعمل داخل متصفح أندرويد وكروم - يمكنك كتابة أو لصق النص');
+        return;
+      }
+      const recog = new SpeechRec();
+      recog.lang = 'ar-EG';
+      recog.continuous = true;
+      recog.interimResults = true;
+
+      let finalTxt = '';
+      notify('جاري الاستماع وتفريغ الكلام باللغة العربية...');
+
+      recog.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTxt += event.results[i][0].transcript + '\n';
+          } else {
+            interim += event.results[i][0].transcript;
+          }
+        }
+        document.getElementById('captionTextarea').value = finalTxt + interim;
+        parseCaptions();
+      };
+      recog.onerror = () => notify('تأكد من تفعيل صلاحية الميكروفون');
+      recog.start();
+    }
+
+    function exportSrtFile() {
+      parseCaptions();
+      let out = '';
+      captionList.forEach((c, idx) => {
+        out += `${idx + 1}\n00:00:${String(Math.floor(c.start)).padStart(2,'0')},000 --> 00:00:${String(Math.floor(c.end)).padStart(2,'0')},000\n${c.text}\n\n`;
+      });
+      const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'captions.srt';
+      a.click();
+    }
+
+    function playSfxIntoGraph(type, volume) {
+      ensureAudioEngine();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(volume, now);
+      g.connect(masterGain);
+
+      const osc = audioCtx.createOscillator();
+      if (type === 'whoosh') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(100, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.16);
+        osc.frequency.exponentialRampToValueAtTime(60, now + 0.42);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.43);
+        osc.connect(g);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      } else if (type === 'pop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(950, now + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(g);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'bass') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.52);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(g);
+        osc.start(now);
+        osc.stop(now + 0.56);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(1360, now + 0.32);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(g);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+    }
+
+    function triggerTransitionEffect() {
+      const style = document.getElementById('transStyleSelect').value;
+      const sfx = document.getElementById('transSfxSelect').value;
+      const vol = parseInt(document.getElementById('sfxVolSlider').value, 10) / 100;
+
+      playSfxIntoGraph(sfx, vol);
+      activeTransition = {
+        type: style,
+        startTime: performance.now(),
+        duration: 450
+      };
+    }
+
+    function onHookToggle() {
+      hookEnabled = document.getElementById('hookSwitch').checked;
+      const pill = document.getElementById('hookPill');
+      pill.innerText = hookEnabled ? 'ON' : 'OFF';
+      pill.className = hookEnabled ? 'state-pill pill-on' : 'state-pill pill-off';
+    }
+
+    function selectHookPreset(id, text, btn) {
+      hookStyleId = id;
+      document.querySelectorAll('#panel-hooks .preset-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('hookTextInput').value = text;
+      document.getElementById('hookSwitch').checked = true;
+      onHookToggle();
+    }
+
+    function wrapArabicText(context, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      for (let w of words) {
+        const test = current ? current + ' ' + w : w;
+        if (context.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawRoundRect(context, x, y, w, h, r) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + w, y, x + w, y + h, r);
+      context.arcTo(x + w, y + h, x, y + h, r);
+      context.arcTo(x, y + h, x, y, r);
+      context.arcTo(x, y, x + w, y, r);
+      context.closePath();
+    }
+
+    function renderLoop(now) {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = '#050811';
+      ctx.fillRect(0, 0, W, H);
+
+      let scale = 1.0;
+      let offsetX = 0;
+      let alpha = 1.0;
+      let flashAlpha = 0;
+
+      if (activeTransition.type !== 'none') {
+        const elapsed = now - activeTransition.startTime;
+        if (elapsed < activeTransition.duration) {
+          const p = elapsed / activeTransition.duration;
+          const wave = Math.sin(p * Math.PI);
+          if (activeTransition.type === 'zoom') {
+            scale = 1.0 + wave * 0.25;
+          } else if (activeTransition.type === 'flash') {
+            flashAlpha = wave * 0.85;
+          } else if (activeTransition.type === 'shake') {
+            offsetX = Math.sin(p * Math.PI * 6) * 28 * (1 - p);
+          } else if (activeTransition.type === 'fade') {
+            alpha = 1.0 - wave * 0.75;
+          }
+        } else {
+          activeTransition.type = 'none';
+        }
+      }
+
+      if (hiddenVideo.readyState >= 2) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(W / 2 + offsetX, H / 2);
+        ctx.scale(scale, scale);
+
+        const vw = hiddenVideo.videoWidth || 720;
+        const vh = hiddenVideo.videoHeight || 1280;
+        const ratio = Math.min(W / vw, H / vh);
+        const dw = vw * ratio;
+        const dh = vh * ratio;
+        ctx.drawImage(hiddenVideo, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 30px Segoe UI, Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('اضغط "اختيار فيديو" للبدء', W / 2, H / 2 - 20);
+        ctx.font = '22px Segoe UI, Tahoma, sans-serif';
+        ctx.fillStyle = '#6366f1';
+        ctx.fillText('جميع المؤثرات تُدمج في التصدير النهائي', W / 2, H / 2 + 25);
+      }
+
+      if (flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const curSec = hiddenVideo.currentTime || 0;
+
+      if (overlayEnabled && overlayImgObj) {
+        const startS = parseFloat(document.getElementById('overlayStartInput').value) || 0;
+        const endS = parseFloat(document.getElementById('overlayEndInput').value) || 9999;
+        if (!hiddenVideo.src || (curSec >= startS && curSec <= endS)) {
+          ctx.save();
+          if (overlayLayout === 'top') {
+            const boxW = W * 0.82;
+            const boxH = 340;
+            const boxX = (W - boxW) / 2;
+            const boxY = 175;
+            drawRoundRect(ctx, boxX, boxY, boxW, boxH, 22);
+            ctx.clip();
+            ctx.drawImage(overlayImgObj, boxX, boxY, boxW, boxH);
+            ctx.restore();
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 5;
+            drawRoundRect(ctx, boxX, boxY, boxW, boxH, 22);
+            ctx.stroke();
+          } else if (overlayLayout === 'pip') {
+            const size = 240;
+            const boxX = W - size - 36;
+            const boxY = 180;
+            drawRoundRect(ctx, boxX, boxY, size, size, 24);
+            ctx.clip();
+            ctx.drawImage(overlayImgObj, boxX, boxY, size, size);
+            ctx.restore();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 5;
+            drawRoundRect(ctx, boxX, boxY, size, size, 24);
+            ctx.stroke();
+          } else if (overlayLayout === 'full') {
+            ctx.fillStyle = 'rgba(5, 8, 17, 0.94)';
+            ctx.fillRect(0, 0, W, H);
+            const ir = Math.min(W / overlayImgObj.width, (H * 0.72) / overlayImgObj.height);
+            const iw = overlayImgObj.width * ir;
+            const ih = overlayImgObj.height * ir;
+            ctx.drawImage(overlayImgObj, (W - iw) / 2, (H - ih) / 2, iw, ih);
+            ctx.restore();
+          }
+        }
+      }
+
+      if (hookEnabled) {
+        const hookText = document.getElementById('hookTextInput').value.trim();
+        if (hookText) {
+          const colors = {
+            1: { bg: '#b91c1c', border: '#fca5a5', fg: '#ffffff' },
+            2: { bg: '#d97706', border: '#fef08a', fg: '#000000' },
+            3: { bg: '#0f172a', border: '#38bdf8', fg: '#38bdf8' },
+            4: { bg: '#047857', border: '#6ee7b7', fg: '#ffffff' },
+            5: { bg: '#5b21b6', border: '#c4b5fd', fg: '#ffffff' }
+          };
+          const theme = colors[hookStyleId] || colors[1];
+          const bW = W * 0.88;
+          const bH = 92;
+          const bX = (W - bW) / 2;
+          const bY = 55;
+
+          ctx.fillStyle = theme.bg;
+          drawRoundRect(ctx, bX, bY, bW, bH, 20);
+          ctx.fill();
+
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 4;
+          drawRoundRect(ctx, bX, bY, bW, bH, 20);
+          ctx.stroke();
+
+          ctx.fillStyle = theme.fg;
+          ctx.font = 'bold 30px Segoe UI, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(hookText, W / 2, bY + bH / 2);
+        }
+      }
+
+      if (captionEnabled && captionList.length > 0) {
+        let activeLine = captionList[0].text;
+        if (hiddenVideo.src) {
+          const found = captionList.find(c => curSec >= c.start && curSec <= c.end);
+          if (found) activeLine = found.text;
+        }
+
+        ctx.font = 'bold 36px Segoe UI, Tahoma, sans-serif';
+        const wrapped = wrapArabicText(ctx, activeLine, W * 0.82);
+        const lineHeight = 50;
+        const boxHeight = wrapped.length * lineHeight + 34;
+        const boxWidth = W * 0.88;
+        const boxX = (W - boxWidth) / 2;
+        const boxY = H - boxHeight - 70;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+        drawRoundRect(ctx, boxX, boxY, boxWidth, boxHeight, 22);
+        ctx.fill();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(boxX + 24, boxY + boxHeight - 6, boxWidth - 48, 6);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        wrapped.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, boxY + 28 + idx * lineHeight + 12);
+        });
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    parseCaptions();
+    requestAnimationFrame(renderLoop);
+
+    async function startRealVideoRender() {
+      if (!hiddenVideo.src) {
+        notify('اختر فيديو أولاً قبل التصدير');
+        return;
+      }
+      if (isExporting) return;
+
+      ensureAudioEngine();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      isExporting = true;
+      const exportBtn = document.getElementById('renderExportBtn');
+      const recBanner = document.getElementById('recBanner');
+      exportBtn.disabled = true;
+      exportBtn.innerText = '⏳ جاري التصدير...';
+      recBanner.style.display = 'flex';
+
+      hiddenVideo.pause();
+      hiddenVideo.currentTime = 0;
+
+      const canvasStream = canvas.captureStream(30);
+      const audioTracks = mediaStreamDest.stream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        canvasStream.addTrack(audioTracks[0]);
+      }
+
+      let mimeType = 'video/webm;codecs=vp9,opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'video/webm';
+      }
+
+      const chunks = [];
+      const recorder = new MediaRecorder(canvasStream, {
+        mimeType,
+        videoBitsPerSecond: 4500000
+      });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = 'montage_final_output.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        isExporting = false;
+        exportBtn.disabled = false;
+        exportBtn.innerText = '💾 تصدير الفيديو النهائي';
+        recBanner.style.display = 'none';
+        document.getElementById('playPauseBtn').innerText = '▶ تشغيل';
+        notify('تم تصدير وحفظ الفيديو النهائي بنجاح!');
+      };
+
+      recorder.start();
+      await hiddenVideo.play();
+      document.getElementById('playPauseBtn').innerText = '⏸ إيقاف';
+
+      hiddenVideo.onended = () => {
+        if (recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+        hiddenVideo.onended = () => {
+          document.getElementById('playPauseBtn').innerText = '▶ تشغيل';
+        };
+      };
+    }
+  </script>
+</body>
+</html>
